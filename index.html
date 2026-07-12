@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cyber Portal</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #0b0f19 0%, #1a1c29 100%);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app-container {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    padding-bottom: 40px;
+  }
+  .lobby {
+    display: none;
+    padding: 20px;
+    min-height: 100vh;
+    animation: fadeIn 0.4s ease;
+  }
+  .lobby.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  }
+  .image-wrapper {
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    cursor: zoom-in;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .image-wrapper:hover {
+    transform: scale(1.02);
+    box-shadow: 0 0 24px rgba(255, 0, 110, 0.35);
+  }
+  .image-wrapper img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .neon-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 16px;
+    background: linear-gradient(135deg, #ff006e, #8338ec);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(255, 0, 110, 0.45);
+    transition: all 0.3s ease;
+  }
+  .neon-btn:hover {
+    box-shadow: 0 0 32px rgba(255, 0, 110, 0.75);
+    transform: translateY(-2px);
+  }
+  .neon-btn:active { transform: translateY(0); }
+  .neon-btn.secondary {
+    background: linear-gradient(135deg, #3a86ff, #06ffa5);
+    box-shadow: 0 0 20px rgba(58, 134, 255, 0.45);
+  }
+  .neon-btn.secondary:hover { box-shadow: 0 0 32px rgba(58, 134, 255, 0.75); }
+  .neon-btn:disabled {
+    background: linear-gradient(135deg, #444, #333);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .stealth-btn {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    border: none;
+    cursor: default;
+    z-index: 10;
+    outline: none;
+  }
+  .stealth-top-right { top: 10px; right: 10px; }
+  .stealth-top-left { top: 10px; left: 10px; }
+  .stealth-bottom {
+    position: relative;
+    width: 100%;
+    height: 60px;
+    background: transparent;
+    border: none;
+    cursor: default;
+    margin-top: 20px;
+    outline: none;
+  }
+  /* ===== IMPROVED LIGHTBOX - BIGGER IMAGE ===== */
+  .lightbox {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.97);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 10px;
+    animation: fadeIn 0.3s ease;
+  }
+  .lightbox.active { display: flex; }
+  .lightbox-img-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-height: calc(100vh - 90px);
+    overflow: hidden;
+  }
+  .lightbox img {
+    max-width: 98vw;
+    max-height: calc(100vh - 100px);
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 0 50px rgba(255, 0, 110, 0.35);
+    object-fit: contain;
+    display: block;
+  }
+  .lightbox .neon-btn {
+    max-width: 220px;
+    margin-top: 12px;
+    padding: 12px;
+    flex-shrink: 0;
+  }
+  .media-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .media-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .media-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(6, 255, 165, 0.25);
+  }
+  .media-card img {
+    width: 100%;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+    display: block;
+  }
+  .media-card .title {
+    padding: 10px 8px;
+    font-size: 13px;
+    color: #fff;
+    font-weight: 500;
+    text-align: center;
+  }
+  .app-title {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    margin: 16px 0 22px;
+    background: linear-gradient(135deg, #ff006e, #06ffa5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1.5px;
+    text-shadow: 0 0 30px rgba(255, 0, 110, 0.25);
+  }
+  .admin-panel { padding: 18px; }
+  .admin-panel label {
+    display: block;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #06ffa5;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .admin-panel input,
+  .admin-panel textarea {
+    width: 100%;
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .admin-panel input:focus,
+  .admin-panel textarea:focus {
+    border-color: #ff006e;
+    box-shadow: 0 0 12px rgba(255, 0, 110, 0.3);
+  }
+  .code-output {
+    background: rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 0, 110, 0.35);
+    border-radius: 10px;
+    padding: 12px;
+    margin-top: 14px;
+    max-height: 220px;
+    overflow: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #06ffa5;
+    word-break: break-all;
+    white-space: pre-wrap;
+    min-height: 50px;
+  }
+  .subtitle {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 13px;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+  }
+  .lockout-indicator {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 0, 110, 0.15);
+    border: 1px solid rgba(255, 0, 110, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    color: #ff006e;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    z-index: 1000;
+    display: none;
+    animation: pulse 2s infinite;
+  }
+  .lockout-indicator.active { display: block; }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.7; }
+    50% { opacity: 1; }
+  }
+  .secret-modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.3s ease;
+  }
+  .secret-modal.active { display: flex; }
+  .secret-modal-content {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 0, 110, 0.4);
+    border-radius: 18px;
+    padding: 24px;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(255, 0, 110, 0.3);
+  }
+  .secret-modal-content h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #ff006e, #06ffa5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+  .secret-modal-content p {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .secret-modal-content .neon-btn {
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="app-container">
+
+  <!-- LOCKOUT INDICATOR -->
+  <div class="lockout-indicator" id="lockoutIndicator">🔒 SYSTEM LOCKED</div>
+
+  <!-- LOBBY 1 -->
+  <div id="lobby1" class="lobby active">
+    <button class="stealth-btn stealth-top-right" id="stealth1" aria-label="hidden"></button>
+    <h1 class="app-title">CYBER PORTAL</h1>
+    <p class="subtitle">Welcome to the neon grid</p>
+    <div class="glass-card">
+      <div class="image-wrapper" id="lobby1ImgWrapper">
+        <img id="lobby1Img" src="" alt="Featured">
+      </div>
+      <button class="neon-btn" id="loginBtn">🔐 LOGIN</button>
+    </div>
+  </div>
+
+  <!-- LOBBY 2 -->
+  <div id="lobby2" class="lobby">
+    <button class="stealth-btn stealth-top-left" id="stealth2" aria-label="hidden"></button>
+    <h1 class="app-title">SECURE ZONE</h1>
+    <p class="subtitle">Access granted</p>
+    <div class="glass-card">
+      <div class="image-wrapper" id="lobby2ImgWrapper">
+        <img id="lobby2Img" src="" alt="Secure">
+      </div>
+      <button class="neon-btn secondary" id="logoutBtn">↩ LOGOUT</button>
+    </div>
+  </div>
+
+  <!-- LOBBY 3 -->
+  <div id="lobby3" class="lobby">
+    <h1 class="app-title">MEDIA STREAM</h1>
+    <p class="subtitle">Curated gallery</p>
+    <div class="media-grid" id="mediaGrid"></div>
+    <button class="stealth-bottom" id="stealth3" aria-label="hidden"></button>
+    <button class="neon-btn secondary" id="mainMenuBtn">🏠 MAIN MENU</button>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanel" class="lobby">
+    <h1 class="app-title">ADMIN CONFIG</h1>
+    <div class="admin-panel glass-card">
+      <label>Lobby 1 Image URL</label>
+      <input type="text" id="adminLobby1Img" placeholder="https://...">
+      <label>Lobby 2 Image URL</label>
+      <input type="text" id="adminLobby2Img" placeholder="https://...">
+      <label>Lobby 3 Images (one URL per line)</label>
+      <textarea id="adminLobby3Images" rows="5" placeholder="https://img1.jpg&#10;https://img2.jpg"></textarea>
+      <label>Secret Link URL</label>
+      <input type="text" id="adminSecretLink" placeholder="https://...">
+      <button class="neon-btn" id="createJsonBtn">⚡ CREATE JSON CODE</button>
+      <button class="neon-btn secondary" id="copyBtn">📋 COPY CODE</button>
+      <pre class="code-output" id="codeOutput">No code generated yet...</pre>
+      <button class="neon-btn" id="exitAdminBtn">↩ EXIT ADMIN</button>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-img-container">
+      <img id="lightboxImg" src="" alt="Zoom">
+    </div>
+    <button class="neon-btn" id="closeLightbox">✕ CLOSE</button>
+  </div>
+
+  <!-- SECRET LINK MODAL -->
+  <div class="secret-modal" id="secretModal">
+    <div class="secret-modal-content">
+      <h3>🔗 SECRET LINK READY</h3>
+      <p>Authentication successful. Click below to open the secret link in a new tab.</p>
+      <button class="neon-btn" id="openSecretLinkBtn">🚀 OPEN LINK</button>
+      <button class="neon-btn secondary" id="cancelSecretLinkBtn">✕ CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============ GLOBAL CONFIG ============
+  const HARDCODED_CONFIG = '';
+
+  const DEFAULT_CONFIG = {
+    lobby1Img: 'https://i.postimg.cc/Bbk9vS9F/Screenshot-20260712-131952.jpg',
+    lobby2Img: 'https://i.postimg.cc/Bbk9vS9F/Screenshot-20260712-131952.jpg',
+    lobby3Images: [
+    'https://i.postimg.cc/yY0JFwJd/Screenshot-20260712-110924.jpg',
+'https://i.postimg.cc/J0Zh5kz6/Screenshot-20260712-110819.jpg',
+'https://i.postimg.cc/fSW-ZwkXV/Screenshot-20260712-110831.jpg',
+'https://i.postimg.cc/BPZsqtDD/Screenshot-20260712-110842.jpg',
+'https://i.postimg.cc/0M0PR7z4/Screenshot-20260712-110850.jpg',
+'https://i.postimg.cc/DJTnMxwt/Screenshot-20260712-110905.jpg',
+'https://i.postimg.cc/S2hkvgxG/Screenshot-20260712-110911.jpg',
+'https://i.postimg.cc/McRz5Cq0/Screenshot-20260712-110942.jpg',
+'https://i.postimg.cc/cKYdhp0J/Screenshot-20260712-110946.jpg',
+'https://i.postimg.cc/0zh8pkR2/Screenshot-20260712-110950.jpg',
+'https://i.postimg.cc/bZ4zQycf/Screenshot-20260712-110955.jpg',
+'https://i.postimg.cc/TKBRrdMX/Screenshot-20260712-111007.jpg'
+    ],
+    secretLink: 'https://drive.google.com/file/d/1vCSb9nQkKtidgRrJVP4odWU4Wkjw6Hp7/view?usp=drivesdk'
+  };
+
+  let masterConfig = {};
+  const STORAGE_KEY = 'cyber_portal_config_v1';
+
+  // ============ LOCKOUT SYSTEM ============
+  const LOCKOUT_KEY = 'cyber_portal_lockout_v1';
+  const LOCKOUT_DURATION = 5 * 60 * 1000;
+  const MAX_WRONG_ATTEMPTS = 2;
+
+  let wrongAttempts = { lobby1: 0, lobby2: 0, lobby3: 0 };
+  let isLocked = false;
+  let lockoutUntil = null;
+  let lockoutCheckInterval = null;
+
+  function checkLockoutStatus() {
+    const stored = localStorage.getItem(LOCKOUT_KEY);
+    if (stored) {
+      try {
+        const data = JSON.parse(stored);
+        if (data.lockoutUntil && Date.now() < data.lockoutUntil) {
+          isLocked = true;
+          lockoutUntil = data.lockoutUntil;
+          activateLockoutUI();
+          startLockoutMonitor();
+          return true;
+        } else {
+          clearLockout();
+        }
+      } catch (e) {
+        clearLockout();
+      }
+    }
+    return false;
+  }
+
+  function activateLockoutUI() {
+    document.getElementById('lockoutIndicator').classList.add('active');
+    document.querySelectorAll('.neon-btn, .stealth-btn, .stealth-bottom, .image-wrapper, .media-card').forEach(el => {
+      el.style.pointerEvents = 'none';
+      if (el.tagName === 'BUTTON') el.disabled = true;
+    });
+  }
+
+  function deactivateLockoutUI() {
+    document.getElementById('lockoutIndicator').classList.remove('active');
+    document.querySelectorAll('.neon-btn, .stealth-btn, .stealth-bottom, .image-wrapper, .media-card').forEach(el => {
+      el.style.pointerEvents = 'auto';
+      if (el.tagName === 'BUTTON') el.disabled = false;
+    });
+  }
+
+  function startLockoutMonitor() {
+    if (lockoutCheckInterval) clearInterval(lockoutCheckInterval);
+    lockoutCheckInterval = setInterval(() => {
+      if (isLocked && lockoutUntil && Date.now() >= lockoutUntil) {
+        clearLockout();
+        deactivateLockoutUI();
+        alert('System unlocked. You may try again.');
+      }
+    }, 1000);
+  }
+
+  function clearLockout() {
+    isLocked = false;
+    lockoutUntil = null;
+    wrongAttempts = { lobby1: 0, lobby2: 0, lobby3: 0 };
+    localStorage.removeItem(LOCKOUT_KEY);
+    if (lockoutCheckInterval) {
+      clearInterval(lockoutCheckInterval);
+      lockoutCheckInterval = null;
+    }
+  }
+
+  function recordWrongAttempt(lobbyId) {
+    if (isLocked) return true;
+    
+    wrongAttempts[lobbyId]++;
+    const uniqueLobbies = Object.values(wrongAttempts).filter(v => v > 0).length;
+    const maxAttempts = Math.max(...Object.values(wrongAttempts));
+    
+    let shouldLock = false;
+    let shouldRedirect = false;
+    
+    if (maxAttempts >= MAX_WRONG_ATTEMPTS) {
+      shouldLock = true;
+    }
+    
+    if (uniqueLobbies >= 2) {
+      shouldLock = true;
+      shouldRedirect = true;
+    }
+    
+    if (shouldLock) {
+      lockoutUntil = Date.now() + LOCKOUT_DURATION;
+      isLocked = true;
+      localStorage.setItem(LOCKOUT_KEY, JSON.stringify({ lockoutUntil }));
+      activateLockoutUI();
+      startLockoutMonitor();
+      
+      if (shouldRedirect) {
+        setTimeout(() => {
+          showLobby('lobby1');
+        }, 100);
+      }
+      
+      return true;
+    }
+    
+    return false;
+  }
+
+  function handlePasswordCheck(lobbyId, correctPassword, inputPassword, onSuccess) {
+    if (isLocked) {
+      alert('System is locked. Please wait.');
+      return;
+    }
+    
+    if (inputPassword === correctPassword) {
+      wrongAttempts[lobbyId] = 0;
+      onSuccess();
+    } else {
+      const locked = recordWrongAttempt(lobbyId);
+      if (!locked) {
+        alert('Invalid password');
+      } else {
+        alert('Too many wrong attempts. System locked for 5 minutes.');
+      }
+    }
+  }
+
+  // ============ INITIALIZATION ============
+  function initConfig() {
+    if (HARDCODED_CONFIG && HARDCODED_CONFIG.trim() !== '') {
+      try {
+        masterConfig = JSON.parse(JSON.parse(HARDCODED_CONFIG));
+        localStorage.setItem(STORAGE_KEY, HARDCODED_CONFIG);
+      } catch (e) {
+        console.warn('HARDCODED_CONFIG parse failed, using default');
+        masterConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      }
+    } else {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        try {
+          masterConfig = JSON.parse(JSON.parse(stored));
+        } catch (e) {
+          masterConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+      } else {
+        masterConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      }
+    }
+  }
+
+  function saveConfig() {
+    const encoded = JSON.stringify(JSON.stringify(masterConfig));
+    localStorage.setItem(STORAGE_KEY, encoded);
+  }
+
+  // ============ RENDERING ============
+  function renderLobby1() {
+    document.getElementById('lobby1Img').src = masterConfig.lobby1Img || '';
+  }
+  function renderLobby2() {
+    document.getElementById('lobby2Img').src = masterConfig.lobby2Img || '';
+  }
+  function renderLobby3() {
+    const grid = document.getElementById('mediaGrid');
+    grid.innerHTML = '';
+    const imgs = masterConfig.lobby3Images || [];
+    imgs.forEach((url, i) => {
+      const card = document.createElement('div');
+      card.className = 'media-card';
+      card.innerHTML = `<img src="${url}" alt="Media ${i+1}"><div class="title">Media Item #${i+1}</div>`;
+      card.addEventListener('click', () => openLightbox(url));
+      grid.appendChild(card);
+    });
+  }
+
+  // ============ NAVIGATION ============
+  function showLobby(id) {
+    document.querySelectorAll('.lobby').forEach(l => l.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) {
+      target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  // ============ LIGHTBOX ============
+  function openLightbox(src) {
+    const lightboxImg = document.getElementById('lightboxImg');
+    // Load high-res version - remove size constraints from URL if present
+    let highResSrc = src;
+    // Common image CDN patterns - try to get larger version
+    highResSrc = highResSrc.replace(/w=\d+/, 'w=1600').replace(/q=\d+/, 'q=90');
+    lightboxImg.src = highResSrc;
+    document.getElementById('lightbox').classList.add('active');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    document.getElementById('lightboxImg').src = '';
+  }
+
+  // ============ SECRET LINK MODAL ============
+  function showSecretLinkModal() {
+    document.getElementById('secretModal').classList.add('active');
+  }
+  function hideSecretLinkModal() {
+    document.getElementById('secretModal').classList.remove('active');
+  }
+  function openSecretLink() {
+    const url = masterConfig.secretLink;
+    if (!url) {
+      alert('No secret link configured');
+      hideSecretLinkModal();
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 100);
+    hideSecretLinkModal();
+  }
+
+  // ============ EVENT HANDLERS ============
+
+  // Stealth 1 - Admin access
+  document.getElementById('stealth1').addEventListener('click', () => {
+    if (isLocked) {
+      alert('System is locked. Please wait.');
+      return;
+    }
+    const pwd = prompt('Enter admin password:');
+    if (pwd === null) return;
+    handlePasswordCheck('lobby1', 'dk585104', pwd, () => {
+      document.getElementById('adminLobby1Img').value = masterConfig.lobby1Img || '';
+      document.getElementById('adminLobby2Img').value = masterConfig.lobby2Img || '';
+      document.getElementById('adminLobby3Images').value = (masterConfig.lobby3Images || []).join('\n');
+      document.getElementById('adminSecretLink').value = masterConfig.secretLink || '';
+      document.getElementById('codeOutput').textContent = 'No code generated yet...';
+      showLobby('adminPanel');
+    });
+  });
+
+  // Login
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    if (isLocked) {
+      alert('System is locked. Please wait.');
+      return;
+    }
+    const pwd = prompt('Enter password:');
+    if (pwd === null) return;
+    handlePasswordCheck('lobby1', 'dk585104', pwd, () => {
+      showLobby('lobby2');
+    });
+  });
+
+  // Logout
+  document.getElementById('logoutBtn').addEventListener('click', () => showLobby('lobby1'));
+
+  // Stealth 2 - Lobby 3 access
+  document.getElementById('stealth2').addEventListener('click', () => {
+    if (isLocked) {
+      alert('System is locked. Please wait.');
+      return;
+    }
+    const pwd = prompt('Enter secret password:');
+    if (pwd === null) return;
+    handlePasswordCheck('lobby2', 'Mdsiraj585104', pwd, () => {
+      showLobby('lobby3');
+    });
+  });
+
+  // Stealth 3 - Secret link
+  document.getElementById('stealth3').addEventListener('click', () => {
+    if (isLocked) {
+      alert('System is locked. Please wait.');
+      return;
+    }
+    const pwd = prompt('Enter code:');
+    if (pwd === null) return;
+    handlePasswordCheck('lobby3', 'mdsiraj585104', pwd, () => {
+      showSecretLinkModal();
+    });
+  });
+
+  // Secret Link Modal Buttons
+  document.getElementById('openSecretLinkBtn').addEventListener('click', openSecretLink);
+  document.getElementById('cancelSecretLinkBtn').addEventListener('click', hideSecretLinkModal);
+
+  // Main menu
+  document.getElementById('mainMenuBtn').addEventListener('click', () => showLobby('lobby1'));
+
+  // Image zoom triggers
+  document.getElementById('lobby1ImgWrapper').addEventListener('click', () => {
+    openLightbox(masterConfig.lobby1Img);
+  });
+  document.getElementById('lobby2ImgWrapper').addEventListener('click', () => {
+    openLightbox(masterConfig.lobby2Img);
+  });
+
+  // Lightbox close
+  document.getElementById('closeLightbox').addEventListener('click', closeLightbox);
+  document.getElementById('lightbox').addEventListener('click', (e) => {
+    if (e.target.id === 'lightbox' || e.target.classList.contains('lightbox-img-container')) closeLightbox();
+  });
+
+  // Admin - Create JSON
+  document.getElementById('createJsonBtn').addEventListener('click', () => {
+    masterConfig.lobby1Img = document.getElementById('adminLobby1Img').value.trim();
+    masterConfig.lobby2Img = document.getElementById('adminLobby2Img').value.trim();
+    masterConfig.lobby3Images = document.getElementById('adminLobby3Images').value
+      .split('\n')
+      .map(s => s.trim())
+      .filter(s => s.length > 0);
+    masterConfig.secretLink = document.getElementById('adminSecretLink').value.trim();
+    saveConfig();
+    renderLobby1();
+    renderLobby2();
+    renderLobby3();
+    const encoded = JSON.stringify(JSON.stringify(masterConfig));
+    document.getElementById('codeOutput').textContent = encoded;
+  });
+
+  // Admin - Copy
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const code = document.getElementById('codeOutput').textContent;
+    if (!code || code === 'No code generated yet...') {
+      alert('No code to copy. Create JSON first.');
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code)
+        .then(() => alert('✓ Copied to clipboard!'))
+        .catch(() => fallbackCopy(code));
+    } else {
+      fallbackCopy(code);
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      alert('✓ Copied!');
+    } catch (e) {
+      alert('Copy failed. Please copy manually.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Admin - Exit
+  document.getElementById('exitAdminBtn').addEventListener('click', () => showLobby('lobby1'));
+
+  // ============ BOOT ============
+  initConfig();
+  renderLobby1();
+  renderLobby2();
+  renderLobby3();
+  checkLockoutStatus();
+</script>
+</body>
+</html>
